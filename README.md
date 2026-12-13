@@ -20,8 +20,9 @@ Everything happens on the device. The PDF is never uploaded anywhere.
   the book is in order. Little circled numbers on the staple edge show the leaf order.
 - The staple edge is the left edge of a front page, which is the right edge of its back, so
   the 12 mm margin switches sides between fronts and backs.
-- Every front sheet carries `SHEET n of N - SIDE 1`, an arrow at the edge that goes into the
-  printer first, and the side-2 instructions along its bottom edge, so scattered sheets can be
+- Every front sheet carries a small grey `Sheet n of N`, an arrow marked "in first" at the edge that
+  goes into the printer first, and the side-2 checks along its bottom edge (kept small and grey
+  so they don't look like part of the story), so scattered sheets can be
   put back without the app. A half that holds no part of the book says "Spare half".
 - StoryWeaver's credits page and back-cover blurb are recognised by their text and left
   out by default (`isCreditPage`). Tap a page in the app to put it back in.
@@ -47,7 +48,8 @@ To make them the default on every phone, copy the answers into `config.js` (`BAK
 with `tested: true`) and bump `VERSION` in `sw.js`. The test screen shows a short setup code:
 `R`/`N` = reversed or not, `U`/`S` = upside down or straight, `D`/`F` = back face down or up.
 
-Current state: **not yet tested on the real printer** (`config.js` holds the defaults).
+Current state: **tested on the HP Smart Tank 589 on 2026-12-13, code NSD** (backs on the right
+sheets, upright, pictures down). That is the default in `config.js`, so devices need no test.
 
 ## Hosting
 

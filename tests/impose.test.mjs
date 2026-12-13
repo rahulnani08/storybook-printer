@@ -81,10 +81,10 @@ test('fronts and backs put the right pages on the right sheets', async () => {
   assert.equal(bt.length, 3);
   assert.deepEqual(ft.map(storyPagesOn), [[1, 7], [3, 9], [5]]);
   assert.deepEqual(bt.map(storyPagesOn), [[2, 8], [4], [6]]);
-  ft.forEach((t, i) => assert.match(t, new RegExp(`SHEET ${i + 1} of 3`)));
-  assert.match(ft[0], /SHEET 1 on top/);
-  assert.match(ft[0], /Pictures DOWN/);
-  assert.match(ft[0], /THIS END GOES IN FIRST/);
+  ft.forEach((t, i) => assert.match(t, new RegExp(`Sheet ${i + 1} of 3`)));
+  assert.match(ft[0], /sheet 1 on top/);
+  assert.match(ft[0], /pictures down/);
+  assert.match(ft[0], /in first/);
 });
 
 test('reversed printers get the backs last sheet first', async () => {
@@ -92,7 +92,7 @@ test('reversed printers get the backs last sheet first', async () => {
   const profile = { backsReversed: true, backsUpsideDown: false, backFace: 'down' };
   const { backs } = await buildBook(PDFLib, story, [...Array(9).keys()], profile);
   const bt = await pageTexts(backs);
-  assert.deepEqual(bt.map((t) => t.match(/SHEET (\d)/)[1]), ['3', '2', '1']);
+  assert.deepEqual(bt.map((t) => t.match(/Sheet (\d)/)[1]), ['3', '2', '1']);
 });
 
 test('upside-down printers get rotated backs', async () => {
@@ -101,7 +101,7 @@ test('upside-down printers get rotated backs', async () => {
   const { backs } = await buildBook(PDFLib, story, [0, 1, 2, 3], profile);
   const pdf = await getDocument({ data: new Uint8Array(backs), verbosity: 0 }).promise;
   const tc = await (await pdf.getPage(1)).getTextContent();
-  const label = tc.items.find((t) => /SHEET 1/.test(t.str));
+  const label = tc.items.find((t) => /Sheet 1/.test(t.str));
   // Rotated 180: text runs right-to-left (a = -1) and sits near the bottom.
   assert.ok(label.transform[0] < 0, 'text is rotated');
   assert.ok(label.transform[5] < A4.h / 2, 'label moved to the other edge');
@@ -110,7 +110,7 @@ test('upside-down printers get rotated backs', async () => {
 test('face-up printers are told to load printed side up', async () => {
   const story = await fakeStory(2);
   const { fronts } = await buildBook(PDFLib, story, [0, 1], { ...{ backsReversed: false, backsUpsideDown: false }, backFace: 'up' });
-  assert.match((await pageTexts(fronts))[0], /Pictures UP/);
+  assert.match((await pageTexts(fronts))[0], /pictures up/);
 });
 
 test('reprinting one sheet gives just that sheet', async () => {
@@ -121,7 +121,7 @@ test('reprinting one sheet gives just that sheet', async () => {
   assert.equal(ft.length, 1);
   assert.deepEqual(storyPagesOn(ft[0]), [3, 9]);
   assert.deepEqual(storyPagesOn(bt[0]), [4]);
-  assert.match(ft[0], /SHEET 2 of 3/);
+  assert.match(ft[0], /Sheet 2 of 3/);
 });
 
 test('StoryWeaver credit pages are recognised', () => {

@@ -4,7 +4,8 @@
 // Update this after a test on the real printer (see README "Printer setup").
 export const BAKED_PROFILE = Object.freeze({
   printer: 'HP Smart Tank 589',
-  tested: false,
+  tested: true,
+  testedOn: '2026-12-13', // Let's Count Legs, 2 sheets: backs on the right sheets, upright (code NSD)
   backsReversed: false,
   backsUpsideDown: false,
   backFace: 'down',

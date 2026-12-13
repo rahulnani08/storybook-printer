@@ -52,7 +52,7 @@ export function turnPicture(sheets, face) {
     ${badge(452, 74, 2)}
     ${label(472, 70, ['Arrow end', 'goes in first'])}
     <path d="M440 82 L318 94" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>
-    ${pile ? `${badge(452, 262, 3)}${label(472, 258, ['SHEET 1', 'on top'])}<path d="M440 262 h-82" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+    ${pile ? `${badge(452, 262, 3)}${label(472, 258, ['Sheet 1', 'on top'])}<path d="M440 262 h-82" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
     <defs><marker id="tp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d9670d"/></marker></defs>
   </svg>`;
 }

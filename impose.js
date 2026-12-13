@@ -106,11 +106,7 @@ function drawCentred(page, text, cx, y, size, font, color) {
 // The three checks for loading the pile for side 2. They describe how the pile must
 // look in the printer, never a sequence of moves, which proved easy to misread.
 export function side2Checks(profile) {
-  return [
-    profile.backFace === 'up' ? 'Pictures UP (do not flip)' : 'Pictures DOWN (blank side up)',
-    'Arrow end goes in first',
-    'SHEET 1 on top',
-  ];
+  return [profile.backFace === 'up' ? 'pictures up' : 'pictures down', 'arrow end first', 'sheet 1 on top'];
 }
 
 function drawLeafNumber(page, PDFLib, f, leaf, half, side) {
@@ -138,41 +134,22 @@ function drawTearLine(page, PDFLib, f) {
   drawCentred(page, label, A4.w / 2, HALF - 2, 6, f.regular, grey);
 }
 
-function drawFrontStrips(page, PDFLib, f, { sheetNo, sheets, profile }) {
-  const ink = PDFLib.rgb(0.1, 0.1, 0.1);
-  const topY = A4.h - 8 * MM; // baseline, well inside the printable area
-  drawUpArrow(page, PDFLib, OUTER + 8, A4.h - 4.2 * MM, 16, ink);
-  page.drawText('THIS END GOES IN FIRST', { x: OUTER + 20, y: topY, size: 11, font: f.bold, color: ink });
-  drawRight(page, `SHEET ${sheetNo} of ${sheets}`, A4.w - OUTER, topY, 14, f.bold, ink);
+// Labels stay small and grey so they read as printer notes, not part of the story.
+const LABEL_GREY = [0.6, 0.6, 0.6];
 
-  // Bottom line: "SIDE 2:  (1) ...  (2) ...  (3) ..." with numbers in filled circles.
-  const checks = side2Checks(profile);
-  const lead = 'SIDE 2:';
-  const gap = 14;
-  const badge = (size) => size * 1.25; // circle diameter
-  const widthAt = (size) =>
-    f.bold.widthOfTextAtSize(lead, size) +
-    checks.reduce((w, c) => w + gap + badge(size) + 4 + f.bold.widthOfTextAtSize(c, size), 0);
-  let size = 10;
-  while (widthAt(size) > A4.w - 2 * OUTER && size > 6) size -= 0.25;
-  const y = 5.5 * MM;
-  let x = (A4.w - widthAt(size)) / 2;
-  page.drawText(lead, { x, y, size, font: f.bold, color: ink });
-  x += f.bold.widthOfTextAtSize(lead, size);
-  checks.forEach((c, i) => {
-    x += gap;
-    const r = badge(size) / 2;
-    page.drawCircle({ x: x + r, y: y + size * 0.35, size: r, color: ink });
-    drawCentred(page, String(i + 1), x + r, y + size * 0.35 - size * 0.33, size * 0.9, f.bold, PDFLib.rgb(1, 1, 1));
-    x += badge(size) + 4;
-    page.drawText(c, { x, y, size, font: f.bold, color: ink });
-    x += f.bold.widthOfTextAtSize(c, size);
-  });
+function drawFrontStrips(page, PDFLib, f, { sheetNo, sheets, profile }) {
+  const grey = PDFLib.rgb(...LABEL_GREY);
+  const topY = A4.h - 6.5 * MM; // baseline, inside the printable area
+  drawUpArrow(page, PDFLib, OUTER + 4, A4.h - 4.6 * MM, 8, grey);
+  page.drawText('in first', { x: OUTER + 10, y: topY, size: 7, font: f.regular, color: grey });
+  drawRight(page, `Sheet ${sheetNo} of ${sheets}`, A4.w - OUTER, topY, 8, f.bold, grey);
+  const line = `Side 2:  ${side2Checks(profile).join('  \u00B7  ')}`;
+  drawCentred(page, line, A4.w / 2, 5 * MM, 7, f.regular, grey);
 }
 
 function drawBackStrip(page, PDFLib, f, { sheetNo, sheets }) {
-  const grey = PDFLib.rgb(0.45, 0.45, 0.45);
-  drawRight(page, `SHEET ${sheetNo} of ${sheets}  -  SIDE 2 (back)`, A4.w - OUTER, A4.h - 7.5 * MM, 8, f.bold, grey);
+  const grey = PDFLib.rgb(...LABEL_GREY);
+  drawRight(page, `Sheet ${sheetNo} of ${sheets} \u00B7 back`, A4.w - OUTER, A4.h - 6.5 * MM, 7, f.regular, grey);
 }
 
 // Rotate everything drawn on `page` by 180 degrees about its centre.
@@ -214,9 +191,8 @@ export async function buildBook(PDFLib, srcBytes, selected, profile = DEFAULT_PR
     if (slot.leaf == null && side === 'front') {
       // Nothing of the book lands on this half: say so, so nobody staples it in.
       const cy = (half === 'top' ? HALF : 0) + HALF / 2;
-      const grey = PDFLib.rgb(0.6, 0.6, 0.6);
-      drawCentred(page, 'Spare half - not part of the book', A4.w / 2, cy + 4, 14, f.bold, grey);
-      drawCentred(page, 'Tear it off and use it for drawing.', A4.w / 2, cy - 14, 11, f.regular, grey);
+      const grey = PDFLib.rgb(...LABEL_GREY);
+      drawCentred(page, 'Spare half - not part of the book', A4.w / 2, cy, 9, f.regular, grey);
     }
     if (slot.page != null) {
       const e = emb[slot.page];

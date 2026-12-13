@@ -221,15 +221,15 @@ function renderTurn(listSel, picSel, sheets, tipSel) {
     up
       ? '<strong>Pictures UP.</strong> Do not flip the sheets.'
       : '<strong>Pictures DOWN.</strong> The blank side faces up.',
-    '<strong>Arrow end goes in first:</strong> the end that says THIS END GOES IN FIRST.',
+    '<strong>Arrow end goes in first:</strong> the end with the small ↑ <em>in first</em> mark in the corner.',
   ];
-  if (sheets > 1) items.push(`<strong>SHEET 1 on top</strong>, then 2${sheets > 2 ? ', then 3' : ''}${sheets > 3 ? ' and so on' : ''} underneath.`);
+  if (sheets > 1) items.push(`<strong>Sheet 1 on top</strong>, then 2${sheets > 2 ? ', then 3' : ''}${sheets > 3 ? ' and so on' : ''} underneath. The sheet number is in the top corner.`);
   $(listSel).innerHTML = items.map((t) => `<li>${t}</li>`).join('');
   $(tipSel).innerHTML =
     sheets > 1
       ? up
-        ? 'Easy way: sort them with the pictures up and SHEET 1 on top.'
-        : '<strong>Easy way:</strong> with the pictures up, sort them so SHEET 1 is at the <strong>bottom</strong>. Then flip the whole pile over sideways, like turning a book page.'
+        ? 'Easy way: sort them with the pictures up and sheet 1 on top.'
+        : '<strong>Easy way:</strong> with the pictures up, sort them so sheet 1 is at the <strong>bottom</strong>. Then flip the whole pile over sideways, like turning a book page.'
       : up
         ? ''
         : '<strong>Easy way:</strong> flip the sheet over sideways, like turning a book page.';
