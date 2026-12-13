@@ -82,9 +82,9 @@ test('fronts and backs put the right pages on the right sheets', async () => {
   assert.deepEqual(ft.map(storyPagesOn), [[1, 7], [3, 9], [5]]);
   assert.deepEqual(bt.map(storyPagesOn), [[2, 8], [4], [6]]);
   ft.forEach((t, i) => assert.match(t, new RegExp(`SHEET ${i + 1} of 3`)));
-  assert.match(ft[0], /sheet 1 on top/);
-  assert.match(ft[0], /printed side DOWN/);
-  assert.match(ft[0], /THIS EDGE GOES INTO THE PRINTER FIRST/);
+  assert.match(ft[0], /SHEET 1 on top/);
+  assert.match(ft[0], /Pictures DOWN/);
+  assert.match(ft[0], /THIS END GOES IN FIRST/);
 });
 
 test('reversed printers get the backs last sheet first', async () => {
@@ -110,7 +110,7 @@ test('upside-down printers get rotated backs', async () => {
 test('face-up printers are told to load printed side up', async () => {
   const story = await fakeStory(2);
   const { fronts } = await buildBook(PDFLib, story, [0, 1], { ...{ backsReversed: false, backsUpsideDown: false }, backFace: 'up' });
-  assert.match((await pageTexts(fronts))[0], /printed side UP/);
+  assert.match((await pageTexts(fronts))[0], /Pictures UP/);
 });
 
 test('reprinting one sheet gives just that sheet', async () => {

@@ -73,10 +73,11 @@
   <!-- TURN THE PILE -->
   <section data-screen="turn" hidden>
     <p class="step-no">Step 2 of 3</p>
-    <h1>Put the sheets back in</h1>
-    <ol class="steps" id="turn-steps"></ol>
+    <h1>Load the sheets like this</h1>
     <figure class="pic" id="turn-pic"></figure>
-    <p class="hint">The same steps are printed at the bottom of every sheet.</p>
+    <ol class="steps checks" id="turn-steps"></ol>
+    <p class="hint" id="turn-tip"></p>
+    <p class="hint">These checks are also printed at the bottom of every sheet.</p>
     <button class="big primary" data-print="backs">🖨 Print side 2</button>
     <button class="link" data-download="backs">Download the file instead</button>
     <button class="big" data-go="check">Side 2 is done. Next</button>
@@ -124,7 +125,7 @@
     <p class="hint">Put <strong>1 blank sheet</strong> in the printer.</p>
     <label>Sheet <select id="reprint-sheet"></select></label>
     <button class="big" id="reprint-front">🖨 Print its side 1</button>
-    <p class="hint">Then put it back in the same way as the others: printed side <span class="face-word">DOWN</span>, arrow edge first.</p>
+    <p class="hint">Then put it back in: <span class="face-word">pictures DOWN</span>, arrow end first.</p>
     <button class="big" id="reprint-back">🖨 Print its side 2</button>
   </details>
 
@@ -141,9 +142,10 @@
 
   <section data-screen="test2" hidden>
     <p class="step-no">Printer test, step 2 of 3</p>
-    <h1>Put the test sheets back in</h1>
-    <ol class="steps" id="test-turn-steps"></ol>
+    <h1>Load the test sheets like this</h1>
     <figure class="pic" id="test-turn-pic"></figure>
+    <ol class="steps checks" id="test-turn-steps"></ol>
+    <p class="hint" id="test-turn-tip"></p>
     <button class="big primary" data-print="test-backs">🖨 Print test side 2</button>
     <button class="link" data-download="test-backs">Download the file instead</button>
     <button class="big" data-go="test3">Side 2 is done. Next</button>

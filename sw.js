@@ -1,6 +1,6 @@
 // Offline support and the Android "Share to Storybook Printer" entry.
 // Bump VERSION whenever any file below changes, so phones pick up the new copy.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `shell-${VERSION}`;
 const FILES = [
   './',

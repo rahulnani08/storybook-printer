@@ -207,29 +207,32 @@ async function makeBook() {
   const selected = state.pages.filter((p) => p.keep).map((p) => p.index);
   state.book = await buildBook(PDFLib, state.bytes, selected, profile, { title: state.title });
   $$('.n-sheets').forEach((el) => (el.textContent = state.book.sheets));
-  $$('.face-word').forEach((el) => (el.textContent = profile.backFace === 'up' ? 'UP' : 'DOWN'));
-  renderTurn('#turn-steps', '#turn-pic', state.book.sheets);
+  $$('.face-word').forEach((el) => (el.textContent = profile.backFace === 'up' ? 'pictures UP' : 'pictures DOWN'));
+  renderTurn('#turn-steps', '#turn-pic', state.book.sheets, '#turn-tip');
   $('#finish-pic').innerHTML = finishPicture();
   const sel = $('#reprint-sheet');
   sel.innerHTML = '';
   for (let s = 1; s <= state.book.sheets; s++) sel.add(new Option(String(s), String(s)));
 }
 
-function renderTurn(listSel, picSel, sheets) {
-  const face = profile.backFace === 'up' ? 'UP' : 'DOWN';
-  const order =
+function renderTurn(listSel, picSel, sheets, tipSel) {
+  const up = profile.backFace === 'up';
+  const items = [
+    up
+      ? '<strong>Pictures UP.</strong> Do not flip the sheets.'
+      : '<strong>Pictures DOWN.</strong> The blank side faces up.',
+    '<strong>Arrow end goes in first:</strong> the end that says THIS END GOES IN FIRST.',
+  ];
+  if (sheets > 1) items.push(`<strong>SHEET 1 on top</strong>, then 2${sheets > 2 ? ', then 3' : ''}${sheets > 3 ? ' and so on' : ''} underneath.`);
+  $(listSel).innerHTML = items.map((t) => `<li>${t}</li>`).join('');
+  $(tipSel).innerHTML =
     sheets > 1
-      ? `With the <strong>pictures facing up</strong>, put them in order by the big <strong>SHEET</strong> number: <strong>SHEET 1 on top</strong>, then 2${sheets > 2 ? ', then 3' : ''}${sheets > 3 ? ' and so on' : ''}.`
-      : 'Hold the sheet with the <strong>pictures facing up</strong>.';
-  const turn =
-    face === 'DOWN'
-      ? `Turn the whole ${sheets > 1 ? 'pile' : 'sheet'} over <strong>sideways, like a book page</strong>. Now the printed side faces <strong>DOWN</strong>, and the arrow edge is still at the top.`
-      : `<strong>Do not turn it over.</strong> The printed side stays facing <strong>UP</strong>.`;
-  $(listSel).innerHTML = `
-    <li>Pick up <strong>all ${sheets} sheet${sheets > 1 ? 's' : ''}</strong>, even any that fell on the floor.</li>
-    <li>${order}</li>
-    <li>${turn}</li>
-    <li>Put ${sheets > 1 ? 'the pile' : 'it'} in the printer with the <strong>arrow edge going in first</strong>, the same edge as last time.</li>`;
+      ? up
+        ? 'Easy way: sort them with the pictures up and SHEET 1 on top.'
+        : '<strong>Easy way:</strong> with the pictures up, sort them so SHEET 1 is at the <strong>bottom</strong>. Then flip the whole pile over sideways, like turning a book page.'
+      : up
+        ? ''
+        : '<strong>Easy way:</strong> flip the sheet over sideways, like turning a book page.';
   $(picSel).innerHTML = turnPicture(sheets, profile.backFace);
 }
 
@@ -278,7 +281,7 @@ async function printPdf(bytes, name) {
 
 async function prepareTest() {
   if (!state.test) state.test = await buildTestSheets(PDFLib, profile.backFace);
-  renderTurn('#test-turn-steps', '#test-turn-pic', 2);
+  renderTurn('#test-turn-steps', '#test-turn-pic', 2, '#test-turn-tip');
 }
 
 // ---------- printer test answers

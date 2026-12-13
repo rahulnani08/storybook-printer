@@ -30,9 +30,9 @@ Everything happens on the device. The PDF is never uploaded anywhere.
 
 The printer has no automatic duplex. The second pass is always done the same way:
 
-1. Pictures facing up, sort the sheets with sheet 1 on top.
-2. Turn the pile over sideways, like a book page (printed side down).
-3. Put it back in with the arrow edge first.
+1. Pictures DOWN (blank side up).
+2. Arrow end goes in first.
+3. SHEET 1 on top. (Easy way: sort pictures-up with sheet 1 at the bottom, then flip the pile over sideways.)
 
 How the printer then feeds and prints is recorded in a *profile*:
 

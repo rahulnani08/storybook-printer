@@ -13,46 +13,47 @@ const sheet = (x, y, label, opts = {}) => `
 
 const caption = (x, text) => `<text x="${x}" y="216" font-size="14" text-anchor="middle" fill="#1d2733" font-weight="600">${text}</text>`;
 
+// How the pile must sit in the printer for side 2, with the three checks labelled.
 export function turnPicture(sheets, face) {
-  const n = Math.min(sheets, 3);
-  const faceDown = face !== 'up';
-  // Face-up pile, sheet 1 on top: the sheets behind peek out to the upper right.
-  const pile = [];
-  for (let i = n; i >= 2; i--) {
-    const d = (i - 1) * 9;
-    pile.push(`<rect x="${66 + d}" y="${54 - d}" width="68" height="92" rx="3" fill="#fff" stroke="#2f5d8a" stroke-width="2"/>`);
-  }
-  pile.push(sheet(100, 100, 'SHEET 1', { arrow: true }));
-  // After turning sideways: blank back on top, the arrow is underneath at the same (top) edge.
-  const turned = `
-    <g transform="translate(300,100)">
-      <rect x="-34" y="-46" width="68" height="92" rx="3" fill="#fff" stroke="#2f5d8a" stroke-width="2"/>
-      <path d="M0 -44 l8 9 h-5 v7 h-6 v-7 h-5z" fill="none" stroke="#1d2733" stroke-dasharray="2 2"/>
-      <text x="0" y="0" font-size="11" text-anchor="middle" fill="#5b6876">blank side</text>
-      <text x="0" y="14" font-size="11" text-anchor="middle" fill="#5b6876">on top</text>
-    </g>
-    <path d="M245 40 q55 -30 110 0" stroke="#d9670d" stroke-width="2.5" fill="none" marker-end="url(#b)"/>`;
+  const up = face === 'up';
+  const pile = sheets > 1;
+  const badge = (x, y, n) =>
+    `<circle cx="${x}" cy="${y}" r="13" fill="#2f5d8a"/><text x="${x}" y="${y + 5}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${n}</text>`;
+  const label = (x, y, lines, anchor = 'start') =>
+    lines.map((t, i) => `<text x="${x}" y="${y + i * 19}" font-size="16" ${i === 0 ? 'font-weight="700"' : ''} fill="#1d2733" text-anchor="${anchor}">${t}</text>`).join('');
+  const behind = pile
+    ? `<rect x="233" y="96" width="150" height="200" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="2"/>
+       <rect x="229" y="92" width="150" height="200" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="2"/>`
+    : '';
+  const top = up
+    ? `<rect x="225" y="88" width="150" height="200" rx="3" fill="#fff" stroke="#2f5d8a" stroke-width="2.5"/>
+       <rect x="237" y="112" width="126" height="70" rx="2" fill="#f4c95d"/>
+       <rect x="237" y="200" width="126" height="70" rx="2" fill="#8fc1e3"/>
+       <path d="M300 92 l10 11 h-6 v9 h-8 v-9 h-6z" fill="#1d2733"/>`
+    : `${pile
+        ? '<path d="M225 91 a3 3 0 0 1 3 -3 h144 a3 3 0 0 1 3 3 v152 l-45 45 h-102 a3 3 0 0 1 -3 -3z" fill="#fff" stroke="#2f5d8a" stroke-width="2.5"/>'
+        : '<rect x="225" y="88" width="150" height="200" rx="3" fill="#fff" stroke="#2f5d8a" stroke-width="2.5"/>'}
+       <path d="M300 92 l10 11 h-6 v9 h-8 v-9 h-6z" fill="none" stroke="#5b6876" stroke-width="1.5" stroke-dasharray="3 2"/>
+       <text x="300" y="128" font-size="11" fill="#8a96a3" text-anchor="middle">(arrow is underneath)</text>
+       <text x="300" y="190" font-size="15" fill="#8a96a3" text-anchor="middle">blank side</text>
+       ${pile ? `<path d="M375 243 l-45 45 l6 -38 z" fill="#f4c95d" stroke="#2f5d8a" stroke-width="2"/>
+       <text x="349" y="262" font-size="9" font-weight="800" fill="#1d2733" transform="rotate(-45 349 262)">SHEET 1</text>` : ''}`;
   return `
-  <svg viewBox="0 0 600 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sheet 1 on top with pictures up, turn the pile over sideways, arrow edge into the printer">
-    ${pile.join('')}
-    ${caption(100, n > 1 ? 'Pictures up, sheet 1 on top' : 'Pictures up')}
-    <path d="M168 100 h36" stroke="#2f5d8a" stroke-width="3" marker-end="url(#a)"/>
-    ${faceDown ? turned : sheet(300, 100, '', { arrow: true })}
-    ${caption(300, faceDown ? 'Turn over sideways' : 'Do not turn it over')}
-    <path d="M368 100 h36" stroke="#2f5d8a" stroke-width="3" marker-end="url(#a)"/>
-    <rect x="440" y="6" width="120" height="44" rx="8" fill="#5b6876"/>
-    <rect x="462" y="44" width="76" height="8" fill="#1d2733"/>
-    <text x="500" y="34" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">PRINTER</text>
-    <g transform="translate(500,122)">
-      <rect x="-34" y="-46" width="68" height="92" rx="3" fill="#fff" stroke="#2f5d8a" stroke-width="2"/>
-      <path d="M0 -44 l8 9 h-5 v7 h-6 v-7 h-5z" ${faceDown ? 'fill="none" stroke="#1d2733" stroke-dasharray="2 2"' : 'fill="#1d2733"'}/>
-    </g>
-    <path d="M500 72 v-12" stroke="#d9670d" stroke-width="3" marker-end="url(#b)"/>
-    ${caption(500, 'Arrow edge in first')}
-    <defs>
-      <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f5d8a"/></marker>
-      <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d9670d"/></marker>
-    </defs>
+  <svg viewBox="0 0 600 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${up ? 'Pictures up' : 'Pictures down'}, arrow end into the printer first${pile ? ', sheet 1 on top' : ''}">
+    <rect x="170" y="6" width="260" height="56" rx="10" fill="#5b6876"/>
+    <text x="300" y="40" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">PRINTER</text>
+    <rect x="205" y="58" width="190" height="9" rx="2" fill="#1d2733"/>
+    <path d="M300 84 v-12" stroke="#d9670d" stroke-width="4" marker-end="url(#tp)"/>
+    ${behind}
+    ${top}
+    ${badge(30, 186, 1)}
+    ${label(50, 182, up ? ['Pictures UP', 'do not flip'] : ['Pictures DOWN', 'blank side up'])}
+    <path d="M175 186 h40" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>
+    ${badge(452, 74, 2)}
+    ${label(472, 70, ['Arrow end', 'goes in first'])}
+    <path d="M440 82 L318 94" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>
+    ${pile ? `${badge(452, 262, 3)}${label(472, 258, ['SHEET 1', 'on top'])}<path d="M440 262 h-82" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+    <defs><marker id="tp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d9670d"/></marker></defs>
   </svg>`;
 }
 

@@ -77,19 +77,6 @@ export function fitInto(box, pw, ph) {
   return { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h, scale };
 }
 
-function truncate(s, n) {
-  s = (s || '').replace(/\s+/g, ' ').trim();
-  return s.length > n ? s.slice(0, n - 1).trimEnd() + '...' : s;
-}
-
-// pdf-lib's standard fonts only know WinAnsi characters: drop anything else.
-function ansi(s) {
-  return (s || '')
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[^\x20-\x7E -ÿ—–]/g, '');
-}
-
 // Up arrow, tip at (x, y). Drawn as a path: the standard fonts have no arrow glyph.
 function drawUpArrow(page, PDFLib, x, y, size, color) {
   const s = size / 12;
@@ -116,12 +103,14 @@ function drawCentred(page, text, cx, y, size, font, color) {
   page.drawText(text, { x: cx - font.widthOfTextAtSize(text, size) / 2, y, size, font, color });
 }
 
-function frontInstructions(profile) {
-  const turn =
-    profile.backFace === 'up'
-      ? '(2) do NOT turn it over, printed side UP'
-      : '(2) turn the pile over sideways like a book page, printed side DOWN';
-  return `FOR SIDE 2:  (1) pictures up, sheet 1 on top  ${turn}  (3) arrow edge goes in first`;
+// The three checks for loading the pile for side 2. They describe how the pile must
+// look in the printer, never a sequence of moves, which proved easy to misread.
+export function side2Checks(profile) {
+  return [
+    profile.backFace === 'up' ? 'Pictures UP (do not flip)' : 'Pictures DOWN (blank side up)',
+    'Arrow end goes in first',
+    'SHEET 1 on top',
+  ];
 }
 
 function drawLeafNumber(page, PDFLib, f, leaf, half, side) {
@@ -149,15 +138,36 @@ function drawTearLine(page, PDFLib, f) {
   drawCentred(page, label, A4.w / 2, HALF - 2, 6, f.regular, grey);
 }
 
-function drawFrontStrips(page, PDFLib, f, { sheetNo, sheets, title, profile }) {
-  const ink = PDFLib.rgb(0.15, 0.15, 0.15);
-  const grey = PDFLib.rgb(0.45, 0.45, 0.45);
-  const topY = A4.h - 7.5 * MM; // baseline, well inside the printable area
-  drawUpArrow(page, PDFLib, OUTER + 7, A4.h - 4.5 * MM, 13, ink);
-  page.drawText('THIS EDGE GOES INTO THE PRINTER FIRST', { x: OUTER + 17, y: topY, size: 8.5, font: f.bold, color: ink });
-  drawRight(page, `SHEET ${sheetNo} of ${sheets}  -  SIDE 1`, A4.w - OUTER, topY, 11, f.bold, ink);
-  if (title) drawCentred(page, ansi(truncate(title, 34)), A4.w / 2 + 40, topY - 9, 6.5, f.regular, grey);
-  drawCentred(page, frontInstructions(profile), A4.w / 2, 5.5 * MM, 7.5, f.bold, ink);
+function drawFrontStrips(page, PDFLib, f, { sheetNo, sheets, profile }) {
+  const ink = PDFLib.rgb(0.1, 0.1, 0.1);
+  const topY = A4.h - 8 * MM; // baseline, well inside the printable area
+  drawUpArrow(page, PDFLib, OUTER + 8, A4.h - 4.2 * MM, 16, ink);
+  page.drawText('THIS END GOES IN FIRST', { x: OUTER + 20, y: topY, size: 11, font: f.bold, color: ink });
+  drawRight(page, `SHEET ${sheetNo} of ${sheets}`, A4.w - OUTER, topY, 14, f.bold, ink);
+
+  // Bottom line: "SIDE 2:  (1) ...  (2) ...  (3) ..." with numbers in filled circles.
+  const checks = side2Checks(profile);
+  const lead = 'SIDE 2:';
+  const gap = 14;
+  const badge = (size) => size * 1.25; // circle diameter
+  const widthAt = (size) =>
+    f.bold.widthOfTextAtSize(lead, size) +
+    checks.reduce((w, c) => w + gap + badge(size) + 4 + f.bold.widthOfTextAtSize(c, size), 0);
+  let size = 10;
+  while (widthAt(size) > A4.w - 2 * OUTER && size > 6) size -= 0.25;
+  const y = 5.5 * MM;
+  let x = (A4.w - widthAt(size)) / 2;
+  page.drawText(lead, { x, y, size, font: f.bold, color: ink });
+  x += f.bold.widthOfTextAtSize(lead, size);
+  checks.forEach((c, i) => {
+    x += gap;
+    const r = badge(size) / 2;
+    page.drawCircle({ x: x + r, y: y + size * 0.35, size: r, color: ink });
+    drawCentred(page, String(i + 1), x + r, y + size * 0.35 - size * 0.33, size * 0.9, f.bold, PDFLib.rgb(1, 1, 1));
+    x += badge(size) + 4;
+    page.drawText(c, { x, y, size, font: f.bold, color: ink });
+    x += f.bold.widthOfTextAtSize(c, size);
+  });
 }
 
 function drawBackStrip(page, PDFLib, f, { sheetNo, sheets }) {
@@ -221,7 +231,7 @@ export async function buildBook(PDFLib, srcBytes, selected, profile = DEFAULT_PR
     place(page, embF, p.front.top, 'top', 'front', ff);
     place(page, embF, p.front.bottom, 'bottom', 'front', ff);
     drawTearLine(page, PDFLib, ff);
-    drawFrontStrips(page, PDFLib, ff, { sheetNo: p.sheet, sheets, title, profile });
+    drawFrontStrips(page, PDFLib, ff, { sheetNo: p.sheet, sheets, profile });
   }
 
   const backOrder = profile.backsReversed ? [...wanted].reverse() : wanted;
@@ -254,7 +264,7 @@ export async function buildTestSheets(PDFLib, backFace = 'down') {
   const sheets = 2;
   for (let n = 1; n <= sheets; n++) {
     const page = fronts.addPage([A4.w, A4.h]);
-    drawFrontStrips(page, PDFLib, ff, { sheetNo: n, sheets, title: 'Printer test', profile });
+    drawFrontStrips(page, PDFLib, ff, { sheetNo: n, sheets, profile });
     drawUpArrow(page, PDFLib, A4.w / 2, A4.h - 20 * MM, 120, blue);
     drawCentred(page, 'TEST SHEET', A4.w / 2, A4.h - 75 * MM, 28, ff.bold, ink);
     drawCentred(page, String(n), A4.w / 2, HALF + 40, 120, ff.bold, blue);
