@@ -1,6 +1,6 @@
 # Storybook Printer
 
-Turns a StoryWeaver PDF into a little book printed on A4, for Sreshta.
+Turns a StoryWeaver PDF into a little book printed on A4.
 Each A4 sheet carries four story pages: two on the front and two on the back.
 Tear it across the middle, stack the halves, and staple the left edge.
 
