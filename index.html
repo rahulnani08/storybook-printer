@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Storybook Printer</title>
+  <meta name="theme-color" content="#2f5d8a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <button class="home-link" data-go="home" aria-label="Start again">📚 Storybook Printer</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section data-screen="home">
+    <div id="resume" class="card resume" hidden>
+      <p><strong id="resume-title"></strong><br><span id="resume-where"></span></p>
+      <button class="big" id="resume-btn">Carry on with this book</button>
+    </div>
+
+    <label class="big primary file-btn">
+      Choose a story (PDF)
+      <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    </label>
+    <p class="hint">Download a story from StoryWeaver first, then pick it here.</p>
+
+    <div class="card" id="printer-card"></div>
+
+    <details class="card">
+      <summary>How the book works</summary>
+      <p>Each A4 sheet is printed on both sides and torn across the middle into two small pages.
+        Stack them and staple the left edge. You get a little book.</p>
+      <p>Every sheet tells you what to do next, so it does not matter if the sheets fall on the floor.</p>
+    </details>
+  </section>
+
+  <!-- PICK PAGES -->
+  <section data-screen="pages" hidden>
+    <h1 id="book-title"></h1>
+    <p class="hint">Tap a page to leave it out or put it back.</p>
+    <div id="thumbs" class="thumbs"></div>
+    <p class="summary" id="pages-summary"></p>
+    <button class="big primary" id="make-btn">Make my book</button>
+  </section>
+
+  <!-- SIDE 1 -->
+  <section data-screen="side1" hidden>
+    <p class="step-no">Step 1 of 3</p>
+    <h1>Print side 1</h1>
+    <div class="card load">
+      <p class="huge"><span class="n-sheets"></span></p>
+      <p>Put <strong><span class="n-sheets"></span> blank A4 sheets</strong> in the printer.</p>
+    </div>
+    <div class="card settings">
+      <p><strong>In the print screen, check:</strong></p>
+      <ul>
+        <li>Paper: <strong>A4</strong></li>
+        <li>Scale: <strong>Actual size / 100%</strong> (if there is a choice)</li>
+        <li>Orientation: <strong>Portrait</strong></li>
+        <li>Print on <strong>one side</strong> only</li>
+      </ul>
+    </div>
+    <button class="big primary" data-print="fronts">🖨 Print side 1</button>
+    <button class="link" data-download="fronts">Download the file instead</button>
+    <button class="big" data-go="turn">All sheets are out. Next</button>
+  </section>
+
+  <!-- TURN THE PILE -->
+  <section data-screen="turn" hidden>
+    <p class="step-no">Step 2 of 3</p>
+    <h1>Put the sheets back in</h1>
+    <ol class="steps" id="turn-steps"></ol>
+    <figure class="pic" id="turn-pic"></figure>
+    <p class="hint">The same steps are printed at the bottom of every sheet.</p>
+    <button class="big primary" data-print="backs">🖨 Print side 2</button>
+    <button class="link" data-download="backs">Download the file instead</button>
+    <button class="big" data-go="check">Side 2 is done. Next</button>
+  </section>
+
+  <!-- CHECK -->
+  <section data-screen="check" hidden>
+    <p class="step-no">Step 3 of 3</p>
+    <h1>Quick check</h1>
+    <div class="card">
+      <p>Pick up <strong>SHEET 1</strong>. Turn it over sideways, like a book page.</p>
+      <p>At the top of the back you should see <strong>"SHEET 1 of <span class="n-sheets"></span> - SIDE 2"</strong>,
+        the right way up, on the same edge as the arrow on the front.</p>
+    </div>
+    <button class="big primary" data-go="finish">Yes, it looks right</button>
+    <button class="big" id="went-wrong">Something went wrong</button>
+    <div id="wrong-help" class="card warn" hidden>
+      <p>Don't worry, you only need to fix the sheets that went wrong.</p>
+      <ul>
+        <li>If <strong>one sheet</strong> is wrong, reprint just that sheet below.</li>
+        <li>If <strong>every sheet</strong> is wrong in the same way, the printer turns paper differently than expected.
+          Do the <button class="link inline" data-go="test1">printer test</button> once, then make the book again.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section data-screen="finish" hidden>
+    <h1>Make the book</h1>
+    <ol class="steps">
+      <li>Fold each sheet on the <strong>dashed line</strong> and tear it in two.</li>
+      <li>Make <strong>two piles</strong>: the top halves and the bottom halves.</li>
+      <li>Put the <strong>top-halves pile</strong> on top of the bottom-halves pile.</li>
+      <li>Check the <strong>little circled numbers</strong> on the left edge go 1, 2, 3...
+        Anything marked <em>"Spare half"</em> is not part of the book.</li>
+      <li><strong>Staple</strong> the left edge, 2 or 3 staples.</li>
+    </ol>
+    <figure class="pic" id="finish-pic"></figure>
+    <button class="big primary" data-go="home">Make another book</button>
+  </section>
+
+  <!-- REPRINT ONE SHEET (shown under turn / check / finish) -->
+  <details id="reprint" class="card reprint" hidden>
+    <summary><strong>A sheet went wrong? Reprint just that one</strong></summary>
+    <p class="hint">Put <strong>1 blank sheet</strong> in the printer.</p>
+    <label>Sheet <select id="reprint-sheet"></select></label>
+    <button class="big" id="reprint-front">🖨 Print its side 1</button>
+    <p class="hint">Then put it back in the same way as the others: printed side <span class="face-word">DOWN</span>, arrow edge first.</p>
+    <button class="big" id="reprint-back">🖨 Print its side 2</button>
+  </details>
+
+  <!-- PRINTER TEST -->
+  <section data-screen="test1" hidden>
+    <p class="step-no">Printer test, step 1 of 3</p>
+    <h1>Teach the app your printer</h1>
+    <p>This takes 2 sheets and a couple of minutes. You only do it once.</p>
+    <div class="card load"><p>Put <strong>2 blank A4 sheets</strong> in the printer.</p></div>
+    <button class="big primary" data-print="test-fronts">🖨 Print test side 1</button>
+    <button class="link" data-download="test-fronts">Download the file instead</button>
+    <button class="big" data-go="test2">Both sheets are out. Next</button>
+  </section>
+
+  <section data-screen="test2" hidden>
+    <p class="step-no">Printer test, step 2 of 3</p>
+    <h1>Put the test sheets back in</h1>
+    <ol class="steps" id="test-turn-steps"></ol>
+    <figure class="pic" id="test-turn-pic"></figure>
+    <button class="big primary" data-print="test-backs">🖨 Print test side 2</button>
+    <button class="link" data-download="test-backs">Download the file instead</button>
+    <button class="big" data-go="test3">Side 2 is done. Next</button>
+  </section>
+
+  <section data-screen="test3" hidden>
+    <p class="step-no">Printer test, step 3 of 3</p>
+    <h1>What happened?</h1>
+    <div class="card">
+      <p><strong>1.</strong> Pick up the sheet with the <span class="blue">blue 1</span> on it. What is on the other side?</p>
+      <div class="choices" data-q="where">
+        <button data-a="ok">An <span class="orange">orange 1</span></button>
+        <button data-a="reversed">An <span class="orange">orange 2</span></button>
+        <button data-a="same">Nothing. The orange is printed on the same side as the blue</button>
+      </div>
+    </div>
+    <div class="card" id="q2" hidden>
+      <p><strong>2.</strong> Hold that sheet so the <span class="blue">blue arrow</span> points up.
+        Turn it over sideways, like a book page. Which way does the <span class="orange">orange arrow</span> point?</p>
+      <div class="choices" data-q="way">
+        <button data-a="up">Up</button>
+        <button data-a="down">Down</button>
+      </div>
+    </div>
+    <div class="card" id="test-result" hidden></div>
+  </section>
+</main>
+
+<div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">Working...</p></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

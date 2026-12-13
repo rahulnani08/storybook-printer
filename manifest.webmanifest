@@ -1,0 +1,22 @@
+{
+  "name": "Storybook Printer",
+  "short_name": "Storybook",
+  "description": "Turn a StoryWeaver PDF into a little printed book: two pages per A4 side, torn and stapled.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#2f5d8a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{ "name": "story", "accept": ["application/pdf", ".pdf"] }]
+    }
+  }
+}
