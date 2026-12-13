@@ -4,7 +4,7 @@ Turns a StoryWeaver PDF into a little book printed on A4.
 Each A4 sheet carries four story pages: two on the front and two on the back.
 Tear it across the middle, stack the halves, and staple the left edge.
 
-**App:** https://rahulnani08.github.io/storybook-printer/
+**App:** https://sreshtastories.vercel.app/
 On a phone, open it in Chrome and choose **Add to Home screen** (or **Install app**). It then
 works offline and appears in the Share menu, so a downloaded story can be shared straight to it.
 
@@ -48,6 +48,13 @@ with `tested: true`) and bump `VERSION` in `sw.js`. The test screen shows a shor
 `R`/`N` = reversed or not, `U`/`S` = upside down or straight, `D`/`F` = back face down or up.
 
 Current state: **not yet tested on the real printer** (`config.js` holds the defaults).
+
+## Hosting
+
+Vercel project `sreshtastories` (static, no build step), connected to this repo: every push
+to `main` deploys. `.vercelignore` keeps tests and scripts off the site. It moved here from
+GitHub Pages on 2026-12-13, after Google Safe Browsing wrongly flagged `rahulnani08.github.io`
+as phishing.
 
 ## Developing
 
